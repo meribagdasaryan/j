@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1WIN - Official Mirror</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- НАСТРОЙКИ СТИЛЯ --- */
+        :root {
+            --blue-main: #0f1826;
+            --blue-light: #18283d;
+            --brand: #1976d2;
+            --gold: #ffd700;
+            --red: #ff3d3d;
+            --text: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--blue-main);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        /* Анимированный фон */
+        .bg-flow {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0a0f18, #13243a, #0b1421);
+            background-size: 300% 300%;
+            animation: flow 8s ease infinite;
+        }
+        @keyframes flow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- HERO БЛОК --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding-bottom: 60px; /* Место для стрелки */
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        .logo span { color: var(--brand); }
+
+        /* --- ДЖЕКПОТ (БАЙТ) --- */
+        .jackpot-container {
+            text-align: center;
+            margin-bottom: 20px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 30px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+        .jackpot-label {
+            font-size: 0.8rem;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .jackpot-amount {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+            font-variant-numeric: tabular-nums; /* Чтобы цифры не скакали */
+        }
+
+        /* --- СЛОТ МАШИНА --- */
+        .slot-frame {
+            padding: 15px;
+            background: linear-gradient(180deg, #2c3e50, #000);
+            border-radius: 15px;
+            border: 3px solid var(--gold);
+            box-shadow: 0 0 50px rgba(25, 118, 210, 0.3);
+            position: relative;
+            transform: scale(1);
+        }
+        
+        /* Стрелка указывающая на выигрыш */
+        .win-indicator {
+            position: absolute;
+            left: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--red);
+            font-size: 2rem;
+            animation: pointRight 1s infinite;
+        }
+        .win-indicator.right {
+            left: auto;
+            right: -20px;
+            animation: pointLeft 1s infinite;
+        }
+
+        @keyframes pointRight { 0%,100%{transform:translateY(-50%) translateX(0);} 50%{transform:translateY(-50%) translateX(-10px);} }
+        @keyframes pointLeft { 0%,100%{transform:translateY(-50%) translateX(0);} 50%{transform:translateY(-50%) translateX(10px);} }
+
+        .reels-container {
+            display: flex;
+            gap: 5px;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            padding: 5px;
+            border: 1px inset #555;
+        }
+        .reel {
+            width: 80px;
+            height: 240px; /* 3 символа по 80px */
+            overflow: hidden;
+            position: relative;
+            background: #111;
+        }
+        
+        /* Тени для объема */
+        .reel::before {
+            content: ''; position: absolute; top:0; left:0; width:100%; height:50px;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent); z-index:2;
+        }
+        .reel::after {
+            content: ''; position: absolute; bottom:0; left:0; width:100%; height:50px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent); z-index:2;
+        }
+
+        .strip {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Начальная позиция */
+            transform: translateY(0);
+        }
+
+        .symbol {
+            width: 80px; height: 80px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 3rem;
+        }
+        .symbol.seven { 
+            color: var(--red); 
+            text-shadow: 0 0 10px red;
+            font-weight: bold;
+        }
+        .blur { filter: blur(3px); opacity: 0.8; }
+
+        /* --- ЖИВАЯ ЛЕНТА (БАЙТ) --- */
+        .live-feed {
+            margin-top: 25px;
+            height: 30px;
+            overflow: hidden;
+            position: relative;
+            width: 300px;
+            text-align: center;
+        }
+        .live-item {
+            font-size: 0.9rem;
+            color: #00ff88;
+            opacity: 0;
+            animation: fadeInOut 3s ease-in-out forwards;
+            position: absolute;
+            width: 100%;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(10px); }
+            20% { opacity: 1; transform: translateY(0); }
+            80% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+
+        /* --- СКРОЛЛ --- */
+        .scroll-hint {
+            position: absolute;
+            bottom: 20px;
+            animation: bounce 2s infinite;
+            color: #555;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        @keyframes bounce { 0%, 100% {transform:translateY(0);} 50% {transform:translateY(10px);} }
+
+        /* --- КОНТЕНТ НИЖЕ --- */
+        .content {
+            background: rgba(15,22,33, 0.95);
+            min-height: 100vh;
+            padding: 50px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-top: 2px solid var(--brand);
+        }
+
+        .card {
+            background: #18283d;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        h2 { color: var(--brand); margin-top: 0; }
+        
+        .btn-play {
+            display: block;
+            width: 100%;
+            background: linear-gradient(90deg, #1976d2, #42a5f5);
+            padding: 20px;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(25,118,210, 0.5);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse { 0%{transform:scale(1);} 50%{transform:scale(1.02);} 100%{transform:scale(1);} }
+
+        .promo-box {
+            background: #111;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px dashed var(--brand);
+            cursor: pointer;
+        }
+
+        /* Мобилка */
+        @media (max-width: 600px) {
+            .slot-frame { transform: scale(0.85); }
+            .jackpot-amount { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-flow"></div>
+    <div class="hero">
+        <div class="logo">1<span>WIN</span></div>
+
+        <div class="jackpot-container">
+            <div class="jackpot-label">Mega Jackpot</div>
+            <div class="jackpot-amount" id="jackpotVal">14,592,301</div>
+        </div>
+
+        <div class="slot-frame">
+            <div class="win-indicator">▶</div>
+            <div class="win-indicator right">◀</div>
+            
+            <div class="reels-container">
+                <div class="reel"><div class="strip" id="reel1"></div></div>
+                <div class="reel"><div class="strip" id="reel2"></div></div>
+                <div class="reel"><div class="strip" id="reel3"></div></div>
+            </div>
+        </div>
+
+        <div class="live-feed" id="liveFeed">
+            </div>
+
+        <div class="scroll-hint">
+            Листай вниз за бонусом ▼
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="card">
+            <h2>БОНУС 500%</h2>
+            <p>Эксклюзивное предложение для новых игроков.</p>
+            
+            <div class="promo-box" onclick="copyCode()">
+                Код: <span style="color:var(--gold); font-weight:bold;">WIN2025</span>
+                <div style="font-size:0.7rem; color:#666;">(Нажми чтобы скопировать)</div>
+            </div>
+
+            <a href="https://example.com" class="btn-play">ЗАБРАТЬ ДЕНЬГИ</a>
+            
+            <div style="margin-top: 20px; font-size: 0.8rem; color: #555;">
+                Лицензия Curacao. 18+. Играйте ответственно.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. ЛОГИКА СЛОТА (ИСПРАВЛЕННАЯ) ---
+        var symbols = ['🍒', '🍋', '🍇', '💎', '🔔', '👑'];
+        var reels = [
+            document.getElementById('reel1'),
+            document.getElementById('reel2'),
+            document.getElementById('reel3')
+        ];
+        var symbolHeight = 80;
+        var stripLength = 20;
+
+        // Создаем полосу символов
+        function initReels() {
+            reels.forEach(function(el) {
+                var html = '';
+                // Генерируем случайные
+                for(var i=0; i<stripLength-3; i++) {
+                    var rnd = symbols[Math.floor(Math.random() * symbols.length)];
+                    html += '<div class="symbol blur">' + rnd + '</div>';
+                }
+                // Финальная комбинация (чтобы 777 было по центру)
+                var prev = symbols[Math.floor(Math.random() * symbols.length)];
+                var next = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                html += '<div class="symbol">' + prev + '</div>';
+                html += '<div class="symbol seven">7</div>';
+                html += '<div class="symbol">' + next + '</div>';
+                
+                el.innerHTML = html;
+            });
+        }
+
+        // Функция запуска вращения
+        function spin() {
+            reels.forEach(function(reel, i) {
+                // Сброс
+                reel.style.transition = 'none';
+                reel.style.transform = 'translateY(0)';
+                
+                // Добавляем класс размытия всем символам
+                var syms = reel.querySelectorAll('.symbol');
+                syms.forEach(function(s){ s.classList.add('blur'); });
+
+                // Запуск с задержкой
+                setTimeout(function() {
+                    var move = (stripLength - 3) * symbolHeight;
+                    var time = 2 + (i * 0.3); // Разное время для барабанов
+                    
+                    reel.style.transition = 'transform ' + time + 's cubic-bezier(0.2, 0.8, 0.2, 1)';
+                    reel.style.transform = 'translateY(-' + move + 'px)';
+
+                    // Убираем размытие в конце
+                    setTimeout(function() {
+                        syms.forEach(function(s){ s.classList.remove('blur'); });
+                    }, time * 1000);
+                }, 50);
+            });
+
+            // Повтор через 4 секунды
+            setTimeout(spin, 4000);
+        }
+        // --- 2. ЛОГИКА ДЖЕКПОТА (БАЙТ) ---
+        var jackpot = 14592301;
+        var jackpotEl = document.getElementById('jackpotVal');
+        
+        setInterval(function() {
+            // Прибавляем случайную сумму
+            jackpot += Math.floor(Math.random() * 500);
+            // Форматируем с запятыми
+            jackpotEl.innerText = jackpot.toLocaleString('en-US');
+        }, 1500);
+
+        // --- 3. ЖИВАЯ ЛЕНТА (БАЙТ) ---
+        var names = ['Alex', 'Dima', 'User302', 'Ivan', 'Sergey', 'Vadim'];
+        var feed = document.getElementById('liveFeed');
+
+        function showWinner() {
+            var name = names[Math.floor(Math.random() * names.length)];
+            var sum = Math.floor(Math.random() * 50000) + 5000;
+            
+            var div = document.createElement('div');
+            div.className = 'live-item';
+            div.innerHTML = '⚡ ' + name + ' won ' + sum + ' RUB';
+            
+            feed.innerHTML = ''; // Очистить старое
+            feed.appendChild(div);
+        }
+        setInterval(showWinner, 3000);
+
+        // --- ЗАПУСК ---
+        window.onload = function() {
+            initReels();
+            setTimeout(spin, 500);
+            showWinner();
+        };
+
+        function copyCode() {
+            navigator.clipboard.writeText("WIN2025");
+            alert("Промокод скопирован!");
+        }
+    </script>
+</body>
+</html>
